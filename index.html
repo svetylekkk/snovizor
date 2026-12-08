@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сновизор</title>
+<meta name="claude:search" content="Лендинг вымышленной подушки-кинопроектора «Сновизор», которая записывает сны и показывает их на потолке, стене или шторе. Можно хлопнуть по подушке в интерактивной комнате, выбрать экран и узнать цену показа. Небесный первый экран, пастельная палитра, тёмная ночная комната. Дизайн-фикция, учебный проект.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500;600&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: нежный, немного смешной, ночной — как шёпот подруги с соседней кровати
+   IDEA: подушка как кинопроектор; страница ведёт себя как ночной киносеанс
+   PICTURE: небо со снами-кадрами, тёмная комната, куда подушка проецирует сон
+   COLOUR and TYPE: овсяное молоко, мягкий синий, юдзу, пастельный фиолетовый; Cormorant + Onest
+   LAYOUT: история скролла — обещание, раскрытие, демо, зачем, доказательства, цена, перелом, финал */
+:root{color-scheme:light;--bg:#FFF8F0;--ink:#1D1F33;--mute:#5d6078;--blue:#8CA7F4;--yuzu:#DDF38E;--violet:#D98CF4;--night:#14162B;--night2:#1E2140;--line:rgba(29,31,51,.12);--gutter:clamp(16px,5vw,96px);--content-width:1240px;--column-gap:clamp(16px,2vw,28px);--columns:repeat(12,minmax(0,1fr));--section-gap:clamp(32px,4vw,56px);--panel-padding:clamp(20px,2.4vw,32px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cormorant,Georgia,serif;font-weight:500;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,64px);line-height:1.02;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:break-word}
+p{margin:0 0 1em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.band{padding-block:clamp(56px,8vw,120px)}
+.wrap{width:min(calc(100% - 2 * var(--gutter)),var(--content-width));margin-inline:auto}
+.layout-grid{display:grid;grid-template-columns:var(--columns);gap:var(--column-gap)}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--mute);max-width:640px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}.rv.in{opacity:1;transform:none}
+.pill{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0 24px;border-radius:99px;border:0;background:var(--bg);font-size:17px;text-decoration:none;color:var(--ink)}
+.fict{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. ПЕРВЫЙ ЭКРАН (по макету) ============ -->
+<style>
+.hero{position:relative;width:100%;aspect-ratio:1440/1024;max-height:1100px;min-height:640px;overflow:hidden;background:var(--bg)}
+.hero-sky{position:absolute;inset:0 0 2%;isolation:isolate;pointer-events:none;
+ -webkit-mask-image:linear-gradient(to bottom,#000 43%,rgba(0,0,0,.92) 55%,rgba(0,0,0,.65) 67%,rgba(0,0,0,.28) 79%,rgba(0,0,0,.06) 90%,transparent 100%);
+ mask-image:linear-gradient(to bottom,#000 43%,rgba(0,0,0,.92) 55%,rgba(0,0,0,.65) 67%,rgba(0,0,0,.28) 79%,rgba(0,0,0,.06) 90%,transparent 100%)}
+.sky,.grain{position:absolute;inset:0;width:100%;height:100%}
+.sky{object-fit:cover;object-position:50% 40%}
+.grain{opacity:.18;mix-blend-mode:multiply}
+nav.top{position:absolute;z-index:5;left:0;right:0;top:2.9%;display:flex;justify-content:center}
+.tabs{display:flex;gap:0;padding:0;border-radius:99px;background:rgba(217,217,217,.2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tabs a{display:flex;align-items:center;min-height:45px;padding:0 clamp(16px,2vw,30px);border-radius:99px;color:#fff;text-decoration:none;font-size:clamp(15px,1.45vw,21px);transition:background .3s,color .3s}
+.tabs a.on,.tabs a:hover{background:var(--bg);color:var(--ink)}
+.buy{position:absolute;right:0;top:0;min-height:45px;width:clamp(150px,16.8vw,242px);justify-content:center;font-size:clamp(15px,1.45vw,21px)}
+.star{width:26px;height:26px;fill:var(--blue)}
+.h1box{position:absolute;z-index:3;left:0;right:0;top:17%;text-align:center;color:#fff}
+.hero h1{font-size:clamp(52px,8.35vw,128px);line-height:.95;font-weight:500;text-transform:uppercase;letter-spacing:-.005em;text-shadow:0 2px 30px rgba(40,70,160,.25)}
+.sub{margin-top:clamp(14px,2.2vw,30px);font-size:clamp(16px,1.6vw,23px);color:rgba(255,255,255,.85)}
+.cta{position:absolute;z-index:4;left:50%;top:47%;translate:-50% 0;width:clamp(305px,28.5%,420px);min-height:56px;height:6%;justify-content:space-between;padding:0 6px 0 clamp(16px,1.8vw,26px);font-size:clamp(16px,1.55vw,22px);box-shadow:0 10px 40px rgba(60,90,180,.2)}
+.cta i{display:grid;place-items:center;width:clamp(42px,3.6vw,51px);aspect-ratio:1;border-radius:50%;background:var(--blue);transition:transform .3s}
+.cta:hover i{transform:translateX(4px)}
+.cta svg{width:56%;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pil{position:absolute;z-index:2;left:50%;top:54.5%;translate:-50% 0;width:min(34.1%,500px);filter:drop-shadow(0 24px 32px rgba(60,70,120,.16))}
+.dream{position:absolute;z-index:2;will-change:transform;animation:bob 7s ease-in-out infinite}
+.dream img{width:100%;display:block}
+@keyframes bob{50%{translate:0 -12px;rotate:1.5deg}}
+@media(max-width:700px){
+ .hero{aspect-ratio:auto;min-height:0;height:auto;padding:86px var(--gutter) 8px}
+ .hero-sky{inset:0}
+ nav.top{top:16px;justify-content:space-between}
+ .tabs a:not(:first-child){display:none}.buy{position:static;width:auto}
+ .h1box,.cta,.pil{position:relative;left:auto;top:auto}
+ .h1box{padding-top:28px}.hero h1{font-size:11.2vw}.cta{display:flex;width:min(100%,360px);margin:28px auto 0;height:56px;translate:none}
+ .pil{display:block;width:min(78%,390px);margin:18px auto 0;translate:none}
+ .dream{width:22%!important}.d5,.d6{display:none}
+}
+</style>
+<header class="hero" id="top">
+  <div class="hero-sky" aria-hidden="true">
+    <img class="sky" src="a/sky.webp" alt="" fetchpriority="high">
+    <svg class="grain"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+  </div>
+
+  <div class="dream d1" style="left:5.4%;top:7.3%;width:13.6%" data-p=".35"><img src="a/d1.webp" alt=""></div>
+  <div class="dream d2" style="left:82.6%;top:15.4%;width:11.2%;animation-delay:-2s" data-p=".5"><img src="a/d2.webp" alt=""></div>
+  <div class="dream d3" style="left:73%;top:34.7%;width:12.6%;animation-delay:-4s" data-p=".25"><img src="a/d3.webp" alt=""></div>
+  <div class="dream d4" style="left:15.7%;top:38%;width:13.6%;animation-delay:-1s" data-p=".45"><img src="a/d4.webp" alt=""></div>
+  <div class="dream d5" style="left:87.4%;top:34.3%;width:6.8%;animation-delay:-3s" data-p=".6"><img src="a/d5.webp" alt=""></div>
+  <div class="dream d6" style="left:7%;top:29.5%;width:9.5%;animation-delay:-5s" data-p=".3"><img src="a/d6.webp" alt=""></div>
+
+  <nav class="top wrap" aria-label="Разделы">
+    <div class="tabs"><a href="#how" class="on">Как работает</a><a href="#features">Возможности</a><a href="#guide">Инструкция</a></div>
+    <a class="pill buy" href="#buy">Купить <svg class="star" viewBox="0 0 24 24"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z"/></svg></a>
+  </nav>
+
+  <div class="h1box">
+    <h1>Пересмотрите<br>эту ночь</h1>
+    <p class="sub">Подушка покажет сны, даже те, что забыли</p>
+  </div>
+  <a class="pill cta" href="#how">Посмотреть, как работает <i><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i></a>
+  <img class="pil" src="a/pillow.webp" alt="Подушка Сновизор">
+</header>
+
+<!-- ============ 2. РАСКРЫТИЕ ============ -->
+<style>
+.about{padding-block-start:clamp(28px,5vw,72px);padding-block-end:0}
+.about .layout-grid{align-items:end}
+.about .layout-grid>div:first-child{grid-column:span 6}
+.about .lead{margin:24px 0 0}
+.rule{grid-column:8/-1;border-radius:28px;background:var(--blue);color:#fff;padding:var(--panel-padding)}
+.rule b{display:block;font:500 clamp(28px,3vw,40px)/1.05 Cormorant,serif;text-transform:uppercase;margin:6px 0 12px}
+.rule small{font-size:14px;opacity:.85}
+.strip{--frame-gap:clamp(10px,1.3vw,18px);--frame-width:max(16.667vw,clamp(136px,18vw,220px));position:relative;margin-top:clamp(48px,6vw,80px);overflow:hidden;background:var(--night);padding-block:24px}
+.strip::before,.strip::after{content:"";position:absolute;inset-inline:0;height:10px;background:repeating-linear-gradient(90deg,transparent 0 14px,var(--bg) 14px 26px,transparent 26px 40px);opacity:.9;pointer-events:none}
+.strip::before{inset-block-start:6px}.strip::after{inset-block-end:6px}
+.reel,.reel-group{display:flex;width:max-content}
+.reel{animation:reel 50s linear infinite}
+.reel-group{gap:var(--frame-gap);padding-inline-end:var(--frame-gap)}
+.frm{position:relative;flex:none;width:var(--frame-width);aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#0d0f20}
+.frm img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+@keyframes reel{to{transform:translateX(-50%)}}
+@media(max-width:800px){.about .layout-grid>div:first-child,.rule{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.strip{overflow-x:auto}.reel-group[aria-hidden=true]{display:none}}
+</style>
+<section class="band about" id="about">
+  <div class="wrap layout-grid">
+    <div class="rv">
+      <h2>С виду — обычная подушка</h2>
+      <p class="lead">Полосатая наволочка, пух, чуть примятый угол. Но пока вы спите, Сновизор записывает всё, что вам снится, кадр за кадром, как на плёнку. Утром сон не тает. Он остаётся внутри, и его можно включить на потолке, на стене или на шторе.</p>
+    </div>
+    <div class="rule rv">
+      <small>Невозможное правило</small>
+      <b>Сон не пропадает, когда вы просыпаетесь</b>
+      Он остаётся в подушке, как запись на плёнке. Не пересказ, не ощущение, а тот самый сон, с теми же цветами и тем же гусем.
+    </div>
+  </div>
+  <div class="strip" aria-label="Плёнка снов за одну ночь"><div class="reel" id="reel"></div></div>
+</section>
+
+<!-- ============ 3. ДЕМОНСТРАЦИЯ ============ -->
+<style>
+.demo{background:var(--night);color:#fff}
+.demo .lead{color:rgba(255,255,255,.7)}
+.demohead{align-items:end;margin-bottom:var(--section-gap)}
+.demohead>div:first-child{grid-column:span 7}
+.demohead .seg{grid-column:8/-1;justify-self:end}
+.section-lead{margin:20px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:99px;background:rgba(255,255,255,.08)}
+.seg button{min-height:44px;padding:0 clamp(10px,1.5vw,22px);border-radius:99px;border:0;background:transparent;color:#fff;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.room{position:relative;aspect-ratio:16/10;border-radius:28px;overflow:hidden;background:#0d0f20;isolation:isolate}
+.room>.pl{position:absolute;inset:0;transition:background .8s}
+.ceil{clip-path:polygon(0 0,100% 0,78% 30%,22% 30%);background:#1b1e3a}
+.wl{clip-path:polygon(0 0,22% 30%,22% 70%,0 100%);background:#15182f}
+.wr{clip-path:polygon(100% 0,78% 30%,78% 70%,100% 100%);background:#15182f}
+.flo{clip-path:polygon(22% 70%,78% 70%,100% 100%,0 100%);background:#10122a}
+.back{left:22%!important;right:22%!important;top:30%!important;bottom:30%!important;background:#20233f}
+.win{position:absolute;left:59%;width:16%;top:33%;height:35%;background:linear-gradient(#2b3366,#1a1f44)}
+.curt{position:absolute;left:57.5%;width:19%;top:32%;height:38%;background:repeating-linear-gradient(90deg,#3a3060 0 6%,#2a2350 9%,#3a3060 15%);border-radius:0 0 6px 6px;transition:filter .8s}
+.bed{position:absolute;left:27%;width:46%;bottom:4%;height:20%;border-radius:14px 14px 6px 6px;background:linear-gradient(#2c2f55,#1f2244)}
+.bed::before{content:"";position:absolute;left:-2%;right:-2%;top:-14%;height:30%;border-radius:12px;background:#3a3e6b}
+.pbtn{position:absolute;left:39%;width:22%;bottom:9%;border:0;background:none;padding:0;z-index:4;transition:transform .15s}
+.pbtn img{width:100%;display:block;filter:brightness(.72) saturate(.6);transition:filter .6s}.room.play .pbtn img{filter:brightness(.95)}
+.pbtn::after{content:"";position:absolute;inset:0;-webkit-mask:url(a/pillow.webp) center/100% 100%;mask:url(a/pillow.webp) center/100% 100%;background:repeating-linear-gradient(90deg,rgba(140,167,244,.38) 0 7%,transparent 7% 14%);mix-blend-mode:multiply}
+.pbtn.hit{transform:scale(.95) translateY(3px)}
+.ring{position:absolute;z-index:5;pointer-events:none;border:2px solid var(--yuzu);border-radius:50%;width:40px;height:40px;margin:-20px 0 0 -20px;animation:ring .7s ease-out forwards}
+.ring::after{content:"хлоп!";position:absolute;left:50%;top:-30px;translate:-50% 0;color:var(--yuzu);font-size:15px;white-space:nowrap}
+@keyframes ring{to{transform:scale(3.4);opacity:0}}
+.beam{position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;transition:opacity .6s;mix-blend-mode:screen;pointer-events:none}
+.room.play .beam{opacity:1}
+.proj{position:absolute;z-index:2;opacity:0;transition:opacity .6s;overflow:hidden;display:grid;place-items:center}
+.proj img{position:absolute;width:112%;height:112%;object-fit:cover;opacity:0;transition:opacity .9s}
+.proj img.cur{opacity:.92}
+.p-ceiling{left:24%;width:52%;top:3%;height:25%;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+.p-wall{left:25%;width:29%;top:35%;height:30%;border-radius:4px}
+.p-curtain{left:57.5%;width:19%;top:32%;height:38%}
+.p-curtain::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 2%,transparent 6%,rgba(255,255,255,.08) 10%,rgba(0,0,0,.35) 15%)}
+.room.play .proj.act{opacity:1}
+.room.play .back,.room.play .ceil{background:#2a2e55}
+.hint{position:absolute;z-index:6;left:50%;bottom:4%;translate:-50% 0;padding:8px 16px;border-radius:99px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.room.play .hint{opacity:0}
+.caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:20px;min-height:52px;color:rgba(255,255,255,.85)}
+.caption b{font:500 24px/1.1 Cormorant,serif}
+.tl{position:relative;height:44px;margin-top:16px;border-top:1px solid rgba(255,255,255,.2)}
+.tl button{position:absolute;top:-8px;width:16px;height:16px;margin-left:-8px;padding:0;border-radius:50%;border:2px solid var(--night);background:var(--violet)}
+.tl button::before{content:"";position:absolute;inset:-14px}
+.tl button.cur{background:var(--yuzu);transform:scale(1.4)}
+.tl span{position:absolute;top:14px;font-size:13px;color:rgba(255,255,255,.55)}
+@media(max-width:800px){.demohead>div:first-child,.demohead .seg{grid-column:1/-1}.demohead .seg{justify-self:start}}
+@media(max-width:600px){.room{aspect-ratio:1/1;border-radius:20px}.tl span{display:none}.tl{height:28px}.hint{font-size:13px}}
+</style>
+<section class="band demo" id="how">
+  <div class="wrap">
+    <div class="demohead layout-grid">
+      <div class="rv"><h2>Два хлопка —<br>и ночь на потолке</h2>
+      <p class="lead section-lead">Выберите, на чём смотреть, и хлопните по подушке два раза. Попробуйте прямо здесь.</p></div>
+      <div class="seg" role="group" aria-label="Экран для показа" id="seg">
+        <button data-s="ceiling" aria-pressed="true">Потолок</button><button data-s="wall" aria-pressed="false">Стена</button><button data-s="curtain" aria-pressed="false">Штора</button>
+      </div>
+    </div>
+    <div class="room" id="room">
+      <div class="pl ceil"></div><div class="pl wl"></div><div class="pl wr"></div><div class="pl flo"></div><div class="pl back"></div>
+      <div class="win"></div><div class="curt"></div>
+      <div class="proj p-ceiling" data-s="ceiling"></div><div class="proj p-wall" data-s="wall"></div><div class="proj p-curtain" data-s="curtain"></div>
+      <svg class="beam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#DDF38E" stop-opacity=".06"/></linearGradient></defs><polygon id="beamp" fill="url(#bg)"/></svg>
+      <div class="bed"></div>
+      <button class="pbtn" id="pbtn" aria-label="Хлопнуть по подушке"><img src="a/pillow.webp" alt=""></button>
+      <div class="hint" id="hint">Хлопните по подушке дважды</div>
+    </div>
+    <div class="caption" aria-live="polite"><div><b id="ctitle">Подушка ждёт двух хлопков</b><br><span id="cmeta">Свет уже выключен. Сам по себе показ не начнётся.</span></div><span id="cnum"></span></div>
+    <div class="tl" id="tl" aria-label="Сны этой ночи"></div>
+    <p class="fict" style="color:rgba(255,255,255,.5)">Кадры и подписи — пример из дизайн-фикции.</p>
+  </div>
+</section>
+
+<!-- ============ 4. ЗАЧЕМ ============ -->
+<style>
+.cards{margin-top:var(--section-gap)}
+.card{grid-column:span 4;position:relative;border-radius:28px;padding:var(--panel-padding);min-height:330px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+.card h3{font-size:clamp(28px,2.6vw,38px);line-height:1.02;text-transform:uppercase;padding-right:84px;position:relative}
+.card p{margin:0;max-width:34ch}
+.card img{position:absolute;right:-18px;top:-16px;width:120px;rotate:8deg;opacity:.95}
+.c1{background:var(--blue);color:#fff}.c2{background:var(--yuzu)}.c3{background:var(--violet);color:#fff}
+@media(max-width:860px){.card{grid-column:1/-1;min-height:250px}}
+</style>
+<section class="band" id="features">
+  <div class="wrap">
+    <h2 class="rv">Зачем пересматривать сны</h2>
+    <div class="cards layout-grid">
+      <article class="card c1 rv"><img src="a/d2.webp" alt=""><h3>Пересмотреть<br>любимый сон</h3><p>Тот, где вы летали над общежитием. Сколько угодно раз, пока не надоест.</p></article>
+      <article class="card c2 rv"><img src="a/d5.webp" alt=""><h3>Вспомнить то, что забылось к обеду</h3><p>Утром помните всё, к обеду — только ощущение. Остальное подушка держит за вас.</p></article>
+      <article class="card c3 rv"><img src="a/d6.webp" alt=""><h3>Показать подруге</h3><p>Не пересказывать, а показать, как вы убегали от гуся. С той же скоростью и тем же гусем.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. ДОКАЗАТЕЛЬСТВА ============ -->
+<style>
+.proof{background:#fff}
+.pgrid{margin-top:var(--section-gap)}
+.pgrid>div:first-child{grid-column:span 7}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:16px 12px 16px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:14px}
+tr.us td{background:linear-gradient(90deg,rgba(221,243,142,.6),transparent)}
+td:first-child{font-weight:500}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:40px 0 0}
+dt{color:var(--mute)}dd{margin:0}
+.phone{grid-column:8/-1;justify-self:center;width:min(100%,330px);aspect-ratio:9/19;border-radius:44px;background:var(--night);padding:14px;box-shadow:0 30px 60px rgba(20,22,43,.25)}
+.screen{height:100%;border-radius:32px;background:linear-gradient(160deg,#8CA7F4,#D98CF4);padding:46px 14px 14px;color:var(--ink);overflow:auto}
+.clock{text-align:center;color:#fff;font:500 56px/1 Onest,sans-serif;margin-bottom:22px}
+.note{border-radius:20px;background:rgba(255,248,240,.92);padding:16px;font-size:14px;line-height:1.45}
+.note b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:6px}
+.note button{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:15px}
+@media(max-width:900px){.pgrid>div:first-child,.phone{grid-column:1/-1}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td:first-child{padding-inline-start:0;font-size:18px}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:400}}
+</style>
+<section class="band proof" id="proof">
+  <div class="wrap">
+    <div class="rv"><h2>Пересказ — это не сон</h2>
+    <p class="lead section-lead">Почему нельзя получить то же самое без подушки? Потому что всё остальное даёт только слова о сне. Увидеть его ещё раз таким, каким он был, больше никак нельзя.</p></div>
+    <div class="pgrid layout-grid">
+      <div class="rv">
+        <table class="stack">
+          <thead><tr><th>Способ</th><th>Что остаётся утром</th><th>К обеду</th></tr></thead>
+          <tbody>
+            <tr><td>Сонник</td><td data-l="Утром">Чужое толкование: «гусь — к гостям»</td><td data-l="К обеду">Ничего о вашем сне</td></tr>
+            <tr><td>Дневник снов</td><td data-l="Утром">Ваш пересказ, если успели записать</td><td data-l="К обеду">Пара строк и ощущение</td></tr>
+            <tr class="us"><td>Сновизор</td><td data-l="Утром">Сон целиком, кадр за кадром</td><td data-l="К обеду">Сон целиком, кадр за кадром</td></tr>
+          </tbody>
+        </table>
+        <dl>
+          <dt>Запись</dt><dd>Автоматически, с первой минуты сна до пробуждения</dd>
+          <dt>Показ</dt><dd>Два хлопка по подушке, на потолке, стене или шторе</dd>
+          <dt>Монтаж</dt><dd>Нет. Сон показывается целиком, ничего не вырезая</dd>
+          <dt>Ёмкость</dt><dd>Около года снов, потом старые смешиваются с новыми</dd>
+          <dt>Вес</dt><dd>900 г новая, растёт с каждой записанной ночью</dd>
+          <dt>Приватность</dt><dd>Метка «неловкий» в течение 24 часов — 7 дней сон не покажут никому</dd>
+        </dl>
+      </div>
+      <div class="phone rv" aria-label="Уведомление от подушки на телефоне">
+        <div class="screen">
+          <div class="clock">23:41</div>
+          <div class="note">
+            <b>Журнал показов · Сновизор №0471</b>
+            12 ноября, 23:40. Сон от 12 ноября, 03:14 («гусь в пиджаке на крыше») показан на потолке после двух хлопков.<br><br>Хлопнула не владелица, а Маша, соседка по комнате 312.<br><br>Отметьте этот сон как «неловкий» в течение 24 часов, и подушка не покажет его никому ещё 7 дней.
+            <button id="awk">Отметить как неловкий</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. ВОЗРАЖЕНИЕ: ЦЕНА ============ -->
+<style>
+.price h2{max-width:900px}
+.costs{margin-top:var(--section-gap)}
+.cost{grid-column:span 6;border:1px solid var(--line);border-radius:28px;padding:var(--panel-padding);background:var(--bg)}
+.cost-wide{grid-column:1/-1}
+.cost h3{font-size:30px;line-height:1.05;text-transform:uppercase;margin-bottom:12px}
+.cost p{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+.out{margin-top:14px;min-height:3em;font-size:15px}
+.step{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.step button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px}
+.step output{font:500 40px/1 Cormorant,serif;min-width:1.2em;text-align:center}
+.nights{display:flex;gap:6px;margin-left:auto}
+.nights i{width:28px;height:28px;border-radius:50%;background:var(--line)}
+.nights i.on{background:var(--violet)}
+.cost.alarm{background:#fdeefe;border-color:var(--violet)}
+input[type=range]{width:100%;height:44px;margin:4px 0 0;-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--violet);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--violet);border:4px solid #fff}
+.meter{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--violet));transition:width .2s}
+.kg{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:15px}
+.kg b{flex:none;font-weight:600;white-space:nowrap}
+@media(max-width:860px){.cost{grid-column:1/-1}}
+</style>
+<section class="band price" id="price">
+  <div class="wrap">
+    <div class="rv"><h2>Подушка показывает всё. Целиком</h2>
+    <p class="lead section-lead">Сон идёт от первого кадра до последнего, без монтажа. Включая тот, где на весь потолок вы целуетесь с завхозом. Вот что ещё стоит знать до покупки.</p></div>
+    <div class="costs layout-grid">
+      <div class="cost rv">
+        <h3>Хлопнуть может любой</h3>
+        <p>Подушка не различает руки. Кто хлопнул дважды, тот и смотрит.</p>
+        <div class="chips" id="who">
+          <button data-t="Маша из 312-й увидит, как вы убегали от гуся. Завтра об этом узнает весь этаж." aria-pressed="false">Соседка</button>
+          <button data-t="Парень увидит сон, где вы целуетесь с завхозом. Объяснять придётся долго." aria-pressed="false">Парень</button>
+          <button data-t="Кот хлопает лапой случайно, в четыре утра. Смотреть будете вы — с потолка уже не уйти." aria-pressed="false">Кот</button>
+        </div>
+        <p class="out" id="whoOut" aria-live="polite">Выберите, кто окажется рядом с подушкой.</p>
+      </div>
+      <div class="cost rv" id="sulk">
+        <h3>Она обидчива</h3>
+        <p>Если три ночи подряд не смотреть записанное, подушка обижается и сама включает самый неловкий сон.</p>
+        <div class="step"><button id="mn" aria-label="Меньше ночей">−</button><output id="nn">0</output><button id="pl" aria-label="Больше ночей">+</button><span>ночей без просмотра</span><span class="nights" id="nd"><i></i><i></i><i></i></span></div>
+        <p class="out" id="sulkOut" aria-live="polite">Всё спокойно. Подушка довольна.</p>
+      </div>
+      <div class="cost cost-wide rv">
+        <h3>Она тяжелеет</h3>
+        <p>Каждая ночь — это вес. Когда место заканчивается, подушка смешивает старые сны с новыми, и гусь в пиджаке из прошлогоднего сна приходит к вам на свадьбу.</p>
+        <label for="fill" style="font-size:15px">Записано ночей: <b id="fn">30</b></label>
+        <input type="range" id="fill" min="0" max="420" value="30">
+        <div class="meter"><div id="fm"></div></div>
+        <div class="kg"><span id="fs">Места много, сны лежат по порядку.</span><b id="fk">1,0 кг</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. ПЕРЕЛОМ ============ -->
+<style>
+.turn{background:var(--violet);color:#fff;text-align:center}
+.turn blockquote{margin:0 auto;max-width:980px;font:500 clamp(34px,4.6vw,64px)/1.05 Cormorant,serif;text-transform:uppercase;text-wrap:balance}
+.turn p{max-width:640px;margin:32px auto 0;font-size:clamp(17px,1.5vw,20px)}
+</style>
+<section class="band turn">
+  <div class="wrap">
+    <blockquote class="rv">Неловко — значит, было по-настоящему</blockquote>
+    <p class="rv">Дневник снов врёт из вежливости, подушка — нет. Поэтому подруга, увидевшая вашего гуся, смеётся не над пересказом, а вместе с вами, над тем, что вы правда видели. А то, что должно остаться только вашим, можно спрятать: метка «неловкий» в течение суток — и неделю этот сон не увидит никто.</p>
+  </div>
+</section>
+
+<!-- ============ 8. ИНСТРУКЦИЯ ============ -->
+<style>
+.steps{--marker-size:clamp(44px,5vw,60px);list-style:none;padding:0;margin:var(--section-gap) 0 0}
+.steps li{display:grid;grid-template-columns:var(--marker-size) minmax(0,1fr);gap:var(--column-gap);align-items:center;padding-block:22px;border-bottom:1px solid var(--line);font-size:clamp(17px,1.6vw,21px)}
+.step-number{display:grid;place-items:center;width:var(--marker-size);aspect-ratio:1;border-radius:50%;font:500 clamp(20px,2.1vw,28px)/1 Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--c)}
+.steps li:nth-child(1){--c:var(--blue)}.steps li:nth-child(2){--c:var(--yuzu)}.steps li:nth-child(3){--c:var(--violet)}.steps li:nth-child(4){--c:var(--blue)}.steps li:nth-child(5){--c:var(--yuzu)}
+</style>
+<section class="band" id="guide">
+  <div class="wrap">
+    <h2 class="rv">Инструкция</h2>
+    <ol class="steps" role="list">
+      <li class="rv"><span class="step-number" aria-hidden="true">1</span><span>Наденьте наволочку и спите как обычно. Запись начнётся сама, когда вы уснёте.</span></li>
+      <li class="rv"><span class="step-number" aria-hidden="true">2</span><span>Утром выберите экран: потолок, стена или штора.</span></li>
+      <li class="rv"><span class="step-number" aria-hidden="true">3</span><span>Выключите свет и хлопните по подушке два раза. Ещё два хлопка — стоп.</span></li>
+      <li class="rv"><span class="step-number" aria-hidden="true">4</span><span>Неловкий сон отметьте в течение 24 часов — 7 дней его не покажут никому.</span></li>
+      <li class="rv"><span class="step-number" aria-hidden="true">5</span><span>Смотрите хоть что-нибудь раз в три ночи. Иначе подушка выберет сама.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 9. ФИНАЛ ============ -->
+<style>
+.fin{position:relative;overflow:hidden;color:#fff;text-align:center;background:var(--night)}
+.fin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:hue-rotate(15deg) brightness(.55) saturate(1.2)}
+.fin::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,var(--night))}
+.fin .wrap{position:relative;z-index:1}
+.fin h2{font-size:clamp(34px,7.5vw,112px);line-height:.95}
+.fin .seg{display:inline-flex;margin-top:36px;background:rgba(255,255,255,.14)}
+.fin .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:20px}
+.fin .acts .pill{min-height:56px;font-size:18px}
+.ghost{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important}
+.msg{max-width:560px;margin:28px auto 0;min-height:3em;font-size:17px}
+footer{background:var(--night);color:rgba(255,255,255,.6);font-size:14px;padding-block:28px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px var(--column-gap)}
+</style>
+<section class="band fin" id="buy">
+  <img src="a/sky.webp" alt="" loading="lazy">
+  <div class="wrap">
+    <h2 class="rv">Пересмотрите<br>эту ночь</h2>
+    <p class="rv" style="margin-top:20px;font-size:19px;opacity:.85">Где будете смотреть первый сон?</p>
+    <div class="seg" role="group" aria-label="Экран" id="seg2">
+      <button data-s="ceiling" aria-pressed="true">Потолок</button><button data-s="wall" aria-pressed="false">Стена</button><button data-s="curtain" aria-pressed="false">Штора</button>
+    </div>
+    <div class="acts">
+      <button class="pill" id="get">Хочу Сновизор <svg class="star" viewBox="0 0 24 24"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z"/></svg></button>
+      <button class="pill ghost" id="no">Пусть сны остаются снами</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </div>
+</section>
+<footer><div class="wrap"><span>«Сновизор» — дизайн-фикция. Такой подушки не существует.</span><span>Сафронова Светлана · Б25ДЗ09</span></div></footer>
+
+<script>
+{
+const D=[
+ {i:'d1',t:'Подруга оборачивается, а лица нет',h:'00:52'},
+ {i:'d2',t:'Козёл у забора принимает зачёт',h:'01:37'},
+ {i:'d3',t:'Лестница в общаге, которая не кончается',h:'02:20'},
+ {i:'d4',t:'Гусь в пиджаке на крыше',h:'03:14'},
+ {i:'d5',t:'Улица из детства, только ниже',h:'05:05'},
+ {i:'d6',t:'Все танцуют в белом, а я в пижаме',h:'06:48'}
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* плёнка */
+const frames=D.map(d=>`<div class="frm"><img src="a/${d.i}.webp" alt=""></div>`).join('');
+document.getElementById('reel').innerHTML=`<div class="reel-group">${frames}</div><div class="reel-group" aria-hidden="true">${frames}</div>`;
+
+/* появление при скролле */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* сны разлетаются при скролле */
+const dreams=[...document.querySelectorAll('.dream')];
+if(!reduce)addEventListener('scroll',()=>{const y=scrollY;if(y>1200)return;dreams.forEach(d=>d.style.transform=`translateY(${-y*d.dataset.p}px)`)},{passive:true});
+
+/* вкладки меню */
+const tabs=[...document.querySelectorAll('.tabs a')];
+const secObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)tabs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['how','features','guide'].forEach(id=>secObs.observe(document.getElementById(id)));
+
+/* демо-комната */
+const room=document.getElementById('room'),pbtn=document.getElementById('pbtn'),beam=document.getElementById('beamp');
+const projs=[...room.querySelectorAll('.proj')];
+projs.forEach(p=>p.innerHTML=D.map(d=>`<img src="a/${d.i}.webp" alt="">`).join(''));
+const T={ceiling:'50,74 24,3 76,3',wall:'50,74 25,35 54,35 54,65 25,65',curtain:'50,74 57.5,32 76.5,32 76.5,70 57.5,70'};
+let screen='ceiling',playing=false,cur=0,timer=null,last=0,shows=471;
+const tl=document.getElementById('tl');
+tl.innerHTML=D.map((d,k)=>{const m=(parseInt(d.h)*60+parseInt(d.h.slice(3)));const x=4+m/(7.5*60)*92;return `<button data-k="${k}" style="left:${x}%" aria-label="Сон в ${d.h}: ${d.t}"></button><span style="left:calc(${x}% - 18px)">${d.h}</span>`}).join('');
+function setScreen(s){screen=s;
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+ projs.forEach(p=>p.classList.toggle('act',p.dataset.s===s));beam.setAttribute('points',T[s]);
+ const names={ceiling:'потолке',wall:'стене',curtain:'шторе'};
+ if(playing)document.getElementById('cmeta').textContent=`Сон от 12 ноября, ${D[cur].h} · на ${names[s]}`;
+}
+function show(k){cur=(k+D.length)%D.length;
+ projs.forEach(p=>[...p.children].forEach((im,j)=>im.classList.toggle('cur',j===cur)));
+ tl.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('cur',j===cur));
+ document.getElementById('ctitle').textContent=D[cur].t;
+ setScreen(screen);
+}
+function start(){playing=true;room.classList.add('play');shows++;
+ document.getElementById('cnum').textContent='Показ №'+String(shows).padStart(4,'0');
+ show(cur);clearInterval(timer);if(!reduce)timer=setInterval(()=>show(cur+1),3200);}
+function stop(){playing=false;room.classList.remove('play');clearInterval(timer);
+ document.getElementById('ctitle').textContent='Показ остановлен';document.getElementById('cmeta').textContent='Сон остался в подушке. Два хлопка — и он снова на экране.';}
+pbtn.addEventListener('click',e=>{
+ const r=room.getBoundingClientRect(),b=pbtn.getBoundingClientRect();
+ const ring=document.createElement('div');ring.className='ring';
+ ring.style.left=((e.clientX||b.left+b.width/2)-r.left)+'px';ring.style.top=((e.clientY||b.top+b.height/2)-r.top)+'px';
+ room.appendChild(ring);setTimeout(()=>ring.remove(),700);
+ pbtn.classList.add('hit');setTimeout(()=>pbtn.classList.remove('hit'),150);
+ const now=Date.now();
+ if(now-last<800){last=0;playing?stop():start()}else{last=now;document.getElementById('hint').textContent='Ещё раз!';setTimeout(()=>{if(!playing)document.getElementById('hint').textContent='Хлопните по подушке дважды'},900)}
+});
+tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!playing)start();show(+b.dataset.k)});
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setScreen(b.dataset.s)}));
+setScreen('ceiling');
+
+/* кто хлопнул */
+const who=document.getElementById('who');
+who.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;who.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('whoOut').textContent=b.dataset.t});
+
+/* обида */
+let n=0;const nn=document.getElementById('nn'),so=document.getElementById('sulkOut'),sk=document.getElementById('sulk');
+const SL=['Всё спокойно. Подушка довольна.','Одна ночь без просмотра. Подушка пока молчит.','Две ночи. Наволочка как будто надулась.','Подушка обиделась. Сегодня, пока вы созваниваетесь с мамой, она сама включит сон про завхоза.'];
+function setN(v){n=Math.max(0,Math.min(3,v));nn.textContent=n;so.textContent=SL[n];sk.classList.toggle('alarm',n===3);document.querySelectorAll('#nd i').forEach((i,k)=>i.classList.toggle('on',k<n))}
+document.getElementById('mn').onclick=()=>setN(n-1);document.getElementById('pl').onclick=()=>setN(n+1);
+
+/* вес */
+const fill=document.getElementById('fill');
+function setF(){const v=+fill.value,cap=365;
+ document.getElementById('fn').textContent=v;
+ document.getElementById('fm').style.width=Math.min(100,v/cap*100)+'%';
+ document.getElementById('fk').textContent=(0.9+v*0.0058).toFixed(1).replace('.',',')+' кг';
+ document.getElementById('fs').textContent=v<200?'Места много, сны лежат по порядку.':v<cap?'Подушка заметно тяжелее. Место заканчивается.':'Места нет. Гусь в пиджаке из прошлогоднего сна уже идёт к вам на свадьбу.';}
+fill.addEventListener('input',setF);setF();
+
+/* журнал */
+const awk=document.getElementById('awk');
+awk.onclick=()=>{awk.textContent='Отмечено. До 19 ноября этот сон не увидит никто';awk.style.background='#8CA7F4'};
+
+/* финал */
+const msg=document.getElementById('msg');
+document.getElementById('get').onclick=()=>{const s={ceiling:'потолок',wall:'стену',curtain:'штору'}[screen];msg.textContent=`Подушка №0472 настроена на ${s}. Сегодня ночью она начнёт запись. Только помните: хлопнуть может любой.`};
+document.getElementById('no').onclick=()=>{msg.textContent='Тоже выбор. К обеду сон забудется, и гусь останется только вашим.'};
+}
+</script>
+</body>
+</html>
