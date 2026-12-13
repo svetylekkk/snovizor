@@ -5,7 +5,7 @@ const dreams = Array.from(document.querySelectorAll('#record-list li'), (entry) 
   nightmare: entry.hasAttribute('data-nightmare')
 }));
 
-const dreamDuration = 8500;
+const dreamDuration = 3000;
 const scene = document.getElementById('demo-scene');
 const surfaces = [...document.querySelectorAll('.surface-options button')];
 const showButton = document.getElementById('show-dream');
@@ -117,17 +117,3 @@ skipNightmare.addEventListener('click', () => {
 });
 
 paintViewer();
-
-if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-revealed');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: .05 });
-
-  document.querySelectorAll('[data-reveal]').forEach((target) => {
-    if (target.getBoundingClientRect().top >= window.innerHeight) revealObserver.observe(target);
-  });
-}
