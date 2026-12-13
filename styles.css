@@ -151,7 +151,7 @@ section[id] { scroll-margin-top: calc(var(--header-height) + 18px); }
 }
 .hero-copy {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
   column-gap: var(--column-gap);
   row-gap: clamp(24px, 4vw, 50px);
 }
@@ -164,22 +164,21 @@ section[id] { scroll-margin-top: calc(var(--header-height) + 18px); }
 }
 .scroll-line { display: block; }
 .hero-subtitle {
-  display: block;
-  margin-top: clamp(19px, 3vw, 38px);
+  grid-column: 1 / -1;
   font-size: clamp(21px, 2.8vw, 42px);
   letter-spacing: -.04em;
   line-height: 1.08;
   font-weight: 480;
 }
 .hero-bottom {
-  align-self: end;
+  align-self: start;
   display: grid;
   grid-template-columns: 145px 48px minmax(0, 1fr);
   align-items: center;
   column-gap: 9px;
   row-gap: 16px;
 }
-.hero-bottom p {
+.hero-description {
   grid-column: 1 / -1;
   max-width: 29ch;
   color: var(--muted);
@@ -198,7 +197,7 @@ section[id] { scroll-margin-top: calc(var(--header-height) + 18px); }
 .hero-cue:hover { background: var(--surface); }
 .hero-image {
   --feather: clamp(6px, 1vw, 14px);
-  align-self: end;
+  align-self: start;
   min-width: 0;
   mask-image:
     linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
@@ -643,7 +642,7 @@ section.dream-motion { position: relative; scroll-margin-top: var(--header-heigh
   .hero { min-height: auto; padding-block: 104px clamp(36px, 8vw, 64px); }
   .hero-copy { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { font-size: clamp(43px, 10.9vw, 77px); }
-  .hero-bottom p { max-width: 34ch; }
+  .hero-description { max-width: 34ch; }
   .dream-motion.is-animated { --frame-travel: 25svh; }
   .dream-stage-inner {
     gap: 12px;
@@ -668,7 +667,7 @@ section.dream-motion { position: relative; scroll-margin-top: var(--header-heigh
 @media (prefers-reduced-motion: no-preference) {
   .hero-line { animation: fade-up 1.02s both var(--ease-out); }
   .hero-line:nth-child(2) { animation-delay: .12s; }
-  .hero-subtitle, .hero-bottom { animation: fade-up .9s .26s both var(--ease-out); }
+  .hero-bottom { animation: fade-up .9s .26s both var(--ease-out); }
   .hero-image { animation: image-on 1.3s .15s both var(--ease-out); }
   .motion-ready .scroll-target {
     translate: 0 var(--reveal-y, 0px);
