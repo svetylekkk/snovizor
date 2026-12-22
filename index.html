@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Сновизор — подушка, которая записывает сны и показывает их снова.">
   <meta name="theme-color" content="#ffffff">
-  <title>Сновизор — посмотрите свои сны снова</title>
+  <title>Сновизор — пересмотрите свои сны</title>
   <link rel="preload" href="a/onest.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=11">
-  <script src="main.js?v=5" defer></script>
-  <script src="motion.js?v=3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=37">
+  <script src="main.js?v=16" defer></script>
+  <script src="motion.js?v=17" defer></script>
 </head>
 <body id="top">
-  <a class="skip-link" href="#main">К содержанию</a>
+  <a class="skip-link" href="#main">К содержанию</a>
   <header class="site-header">
     <div class="shell header-layout">
       <a class="wordmark" href="#top"><span class="mark" aria-hidden="true"></span>Сновизор</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Меню <span aria-hidden="true">⌄</span></button>
       <nav class="site-nav" id="site-nav" aria-label="Разделы сайта">
         <a href="#how">Демо</a>
-        <a href="#recording">О подушке</a>
+        <a href="#recording">О подушке</a>
         <a href="#record">Запись ночи</a>
         <a href="#guide">Инструкция</a>
         <a href="#privacy">Приватность</a>
@@ -32,170 +32,204 @@
     <section class="hero" id="intro" aria-labelledby="hero-title">
       <div class="shell hero-layout">
         <div class="hero-copy">
-          <h1 id="hero-title"><span>Посмотрите</span> <span>свои сны</span> <span>снова.</span></h1>
+          <h1 id="hero-title"><span>Пересмотрите</span> <span>свои сны.</span></h1>
           <p class="hero-subtitle">Даже те, что забыли.</p>
-          <p class="hero-description">Подушка записывает сны, пока вы спите, и показывает их в любое время. Даже вечером.</p>
+          <p class="hero-description">Подушка записывает сны, пока вы спите. Смотрите их в любое время, даже вечером.</p>
           <a class="hero-more" href="#recording">Как это работает <span aria-hidden="true">↓</span></a>
         </div>
 
         <div class="viewer" id="how">
-          <div class="viewer-top">
-            <div class="surface-options" role="group" aria-label="Куда проецировать сон">
-              <button type="button" class="button button-outline" data-surface="curtain" aria-pressed="true">Штора</button>
-              <button type="button" class="button button-outline" data-surface="wall" aria-pressed="false">Стена</button>
-              <button type="button" class="button button-outline" data-surface="ceiling" aria-pressed="false">Потолок</button>
-            </div>
-            <p class="viewer-status" id="viewer-status" role="status">Два хлопка — и сон снова здесь.</p>
-          </div>
-
           <div class="scene demo-scene" id="demo-scene" data-surface="curtain" data-lit="false" data-nightmare="false" data-clapping="false" aria-label="Спальня с подушкой и проекцией сна">
-            <img class="room-photo" src="a/bedroom.jpg" alt="" width="1672" height="941" fetchpriority="high">
+            <img class="room-photo room-curtain" src="a/bedroom.jpg" alt="" width="1672" height="941" fetchpriority="high">
+            <img class="room-photo room-wall" src="a/bedroom.jpg" alt="" width="1672" height="941">
             <img class="room-photo room-ceiling" src="a/bedroom-ceiling.jpg" alt="" width="1672" height="941">
+            <div class="projection-halo" aria-hidden="true"></div>
             <div class="projection" aria-hidden="true">
               <img id="dream-image" src="a/dreams/childhood-street.jpg" alt="" width="1420" height="799" fetchpriority="high">
+              <img id="previous-dream-image" src="a/dreams/childhood-street.jpg" alt="" width="1420" height="799">
             </div>
             <img class="scene-pillow" src="a/pillow-retouched.png" alt="" width="1254" height="1254">
-            <img class="clap-hand" src="a/clap-hand.png" alt="" aria-hidden="true">
+            <img class="clap-hand" src="a/clap-hand.png" alt="" aria-hidden="true" width="900" height="600">
             <img class="intro-dream" src="a/dreams/childhood-street.jpg" alt="" width="1420" height="799" aria-hidden="true">
+            <div class="dream-information" role="status">
+              <div class="dream-steps" id="dream-steps" aria-hidden="true"></div>
+              <p id="dream-caption">01:37 · Улица из детства</p>
+            </div>
           </div>
 
           <div class="viewer-bottom">
-            <button type="button" class="button button-primary show-button" id="show-dream">Показать сон <span aria-hidden="true">↗</span></button>
-            <div class="dream-information" role="status">
-              <div class="dream-steps" id="dream-steps" aria-hidden="true"></div>
-              <p id="dream-caption">01:37 · Улица из детства</p>
+            <div class="viewer-controls">
+              <div class="surface-options" role="group" aria-label="Куда проецировать сон">
+                <button type="button" class="button button-outline" data-surface="curtain" aria-pressed="true">Штора</button>
+                <button type="button" class="button button-outline" data-surface="wall" aria-pressed="false">Стена</button>
+                <button type="button" class="button button-outline" data-surface="ceiling" aria-pressed="false">Потолок</button>
+              </div>
+              <button type="button" class="button button-primary show-button" id="show-dream"><span class="show-label">Посмотреть свой сон</span><span class="show-symbol" aria-hidden="true"></span></button>
             </div>
-            <div class="playback-actions" id="playback-actions" hidden>
-              <button type="button" class="button button-outline" id="pause">Пауза</button>
-              <button type="button" class="button button-outline" id="skip-nightmare" hidden>Пропустить кошмар <span aria-hidden="true">→</span></button>
+            <div class="viewer-feedback">
+              <p class="viewer-status" id="viewer-status" role="status">Два хлопка — и сон снова здесь.</p>
+              <div class="playback-actions" id="playback-actions" hidden>
+                <button type="button" class="button button-outline" id="pause">Пауза</button>
+                <button type="button" class="button button-outline" id="skip-nightmare" hidden>Пропустить кошмар <span aria-hidden="true">→</span></button>
+              </div>
             </div>
           </div>
 
           <div class="after-session" id="after-session" hidden>
-            <h2>Какой из этих снов вы бы никому не показали?</h2>
-            <p>Выберите сон, чтобы скрыть его на семь дней.</p>
+            <h2>Какой из этих снов вы бы никому не показали?</h2>
+            <p id="question-hint">Выберите сон, чтобы скрыть его на семь дней.</p>
             <div class="session-choices" id="session-choices" role="group" aria-label="Выберите сон"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="story section" id="recording" aria-labelledby="recording-title">
-      <div class="shell editorial">
-        <div class="story-copy" data-reveal>
-          <h2 id="recording-title">Пока вы спите</h2>
-          <p>Подушка записывает сны один за другим. К утру получается одна запись всей ночи. Она хранит даже те сны, о которых вы ничего не помните.</p>
-        </div>
-        <figure class="product-frame" data-reveal>
-          <img src="a/pillow-retouched.png" alt="Мягкая белая подушка Сновизор" width="1254" height="1254" loading="lazy">
-        </figure>
+    <section class="statement-sequence" id="recording" aria-labelledby="recording-title">
+      <div class="shell statement-stage">
+        <h2 class="statement-heading" id="recording-title">
+          <span class="statement-line">Пока вы</span>
+          <span class="statement-line">спите,</span>
+          <span class="statement-line">Сновизор</span>
+          <span class="statement-line">записывает</span>
+          <span class="statement-line">ваши сны.</span>
+        </h2>
       </div>
     </section>
 
-    <section class="story evening section" id="evening" aria-labelledby="evening-title">
-      <div class="shell editorial">
-        <div class="story-copy" data-reveal>
+    <section class="orbit-sequence" id="evening" aria-labelledby="evening-title">
+      <div class="shell orbit-stage">
+        <div class="orbit-copy">
           <h2 id="evening-title">Вечером тоже можно.</h2>
-          <p>Весь день вы вспоминали сон. Вернитесь домой, устройтесь поудобнее и дважды хлопните по подушке.</p>
-          <p>Знакомое место из сна появится прямо у вас в комнате.</p>
+          <p>Сны можно посмотреть в любое время. Подушка покажет их в том же порядке, в котором записала.</p>
         </div>
-        <figure class="story-frame" data-reveal>
-          <div class="scene evening-scene" data-surface="wall" data-lit="true" aria-hidden="true">
-            <img class="room-photo" src="a/bedroom.jpg" alt="" width="1672" height="941" loading="lazy">
-            <div class="projection">
-              <img src="a/dreams/evening-bus-stop.jpg" alt="" width="1420" height="799" loading="lazy">
-            </div>
-          </div>
-          <figcaption>Остановка из сна «Улица из детства» на стене спальни.</figcaption>
-        </figure>
+        <div class="orbit-field" aria-label="Сны, сохранённые в подушке">
+          <div class="orbit-pillow"><img src="a/pillow-retouched.png" alt="Белая подушка Сновизор" width="1254" height="1254" loading="lazy"></div>
+          <figure class="orbit-card"><img src="a/dreams/childhood-street.jpg" alt="Знакомый двор в розовых сумерках" width="1420" height="799" loading="lazy"></figure>
+          <figure class="orbit-card"><img src="a/dreams/nightmare-stairs.jpg" alt="Бесконечная лестница" width="1420" height="799" loading="lazy"></figure>
+          <figure class="orbit-card"><img src="a/dreams/cloud-train.jpg" alt="Пустой поезд среди облаков" width="1420" height="799" loading="lazy"></figure>
+          <figure class="orbit-card"><img src="a/dreams/evening-bus-stop.jpg" alt="Остановка в сумерках" width="1420" height="799" loading="lazy"></figure>
+          <figure class="orbit-card"><img src="a/dreams/moon-greenhouse.jpg" alt="Лунная оранжерея" width="1420" height="799" loading="lazy"></figure>
+          <figure class="orbit-card"><img src="a/dreams/snow-garden.jpg" alt="Сад под снегом" width="1420" height="799" loading="lazy"></figure>
+          <figure class="orbit-card"><img src="a/dreams/pearl-train.jpg" alt="Поезд над крышами" width="1420" height="799" loading="lazy"></figure>
+        </div>
+        <a class="reel-link" href="#record">К записи ночи <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
     <section class="archive section" id="record" aria-labelledby="record-title">
       <div class="shell">
         <div class="section-intro" data-reveal>
-          <p class="section-label">Запись ночи</p>
           <h2 id="record-title">Одна ночь.<br>Три сна.</h2>
-          <p>Сны идут в том же порядке, в котором приснились. Выберите эпизод, чтобы посмотреть его и при необходимости скрыть.</p>
         </div>
 
         <div class="archive-layout">
-          <ol class="record-list" id="record-list" aria-label="Сны этой ночи по порядку" role="list">
-            <li data-dream="street" data-image="a/dreams/childhood-street.jpg">
-              <button class="record-entry" type="button" aria-pressed="true">
-                <time datetime="01:37">01:37</time><span class="record-name">Улица из детства</span>
-                <span class="record-state"></span><span class="record-arrow" aria-hidden="true">↗</span>
-              </button>
-            </li>
-            <li data-dream="stairs" data-image="a/dreams/nightmare-stairs.jpg" data-nightmare>
-              <button class="record-entry" type="button" aria-pressed="false">
-                <time datetime="03:14">03:14</time><span class="record-name">Бесконечная лестница</span>
-                <span class="record-state"></span><span class="record-arrow" aria-hidden="true">↗</span>
-              </button>
-            </li>
-            <li data-dream="goose" data-image="a/dreams/rooftop-goose.jpg">
-              <button class="record-entry" type="button" aria-pressed="false">
-                <time datetime="05:05">05:05</time><span class="record-name">Гусь в пиджаке на крыше</span>
-                <span class="record-state"></span><span class="record-arrow" aria-hidden="true">↗</span>
-              </button>
-            </li>
-          </ol>
+          <div class="archive-selector">
+            <p class="archive-description">Выберите любой эпизод ночи. Чтобы временно скрыть сон, отметьте его как неловкий.</p>
+            <ol class="record-list" id="record-list" aria-label="Сны этой ночи по порядку" role="list">
+              <li data-dream="street" data-image="a/dreams/childhood-street.jpg">
+                <button class="record-entry" type="button" aria-pressed="true">
+                  <time datetime="01:37">01:37</time><span class="record-name">Улица из детства</span>
+                  <span class="record-state"></span><span class="record-arrow" aria-hidden="true">↗</span>
+                </button>
+              </li>
+              <li data-dream="stairs" data-image="a/dreams/nightmare-stairs.jpg" data-nightmare>
+                <button class="record-entry" type="button" aria-pressed="false">
+                  <time datetime="03:14">03:14</time><span class="record-name">Бесконечная лестница</span>
+                  <span class="record-state"></span><span class="record-arrow" aria-hidden="true">↗</span>
+                </button>
+              </li>
+              <li data-dream="train" data-image="a/dreams/cloud-train.jpg">
+                <button class="record-entry" type="button" aria-pressed="false">
+                  <time datetime="05:05">05:05</time><span class="record-name">Поезд среди облаков</span>
+                  <span class="record-state"></span><span class="record-arrow" aria-hidden="true">↗</span>
+                </button>
+              </li>
+            </ol>
+            <button type="button" class="archive-reset" id="new-night" hidden>Начать новую демо-ночь ↻</button>
+          </div>
 
           <figure class="archive-preview">
             <img id="archive-image" src="a/dreams/childhood-street.jpg" alt="Улица из детства" width="1420" height="799" loading="lazy">
             <figcaption class="archive-caption">
               <div>
-                <p id="archive-title">01:37 · Улица из детства</p>
-                <p id="archive-status" role="status">Доступен для показа.</p>
+                <p id="archive-title">01:37 · Улица из детства</p>
+                <p id="archive-status" role="status">Доступен для показа.</p>
+                <p class="archive-deadline" id="archive-deadline"></p>
               </div>
               <button type="button" class="button button-outline" id="hide-dream">Отметить как неловкий</button>
             </figcaption>
-            <p class="archive-deadline" id="archive-deadline"></p>
           </figure>
         </div>
-        <div class="archive-replay">
-          <p id="archive-note">Отметку можно поставить в течение суток. Сон будет скрыт на семь дней.</p>
-          <button class="button button-primary" type="button" id="guest-replay">Посмотреть как зритель <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <section class="guide section feature-scene" id="guide" aria-labelledby="guide-title">
+      <div class="shell editorial feature-layout">
+        <div class="story-copy" data-reveal>
+          <h2 id="guide-title"><span>Как смотреть</span> <span>сны</span></h2>
+          <p>Выберите, где хотите увидеть сон, и дважды хлопните по подушке. Она начнёт показ с первого эпизода ночи.</p>
+          <a class="button button-primary feature-action" href="#how">Попробовать показ <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="gesture-stage" data-reveal>
+          <div class="gesture-art" aria-hidden="true">
+            <img class="gesture-pillow" src="a/pillow-retouched.png" alt="" width="1254" height="1254" loading="lazy">
+            <img class="gesture-hand" src="a/clap-hand.png" alt="" loading="lazy">
+            <span class="gesture-count">×2</span>
+          </div>
+          <p class="feature-caption">Два хлопка по подушке</p>
         </div>
       </div>
     </section>
 
-    <section class="guide section" id="guide" aria-labelledby="guide-title">
-      <div class="shell editorial guide-layout">
+    <section class="skip-feature section feature-scene" id="nightmare" aria-labelledby="nightmare-title">
+      <div class="shell editorial feature-layout feature-layout-reverse">
         <div class="story-copy" data-reveal>
-          <p class="section-label">Инструкция</p>
-          <h2 id="guide-title">Как смотреть сны</h2>
+          <h2 id="nightmare-title">Кошмар можно пропустить.</h2>
+          <p>Одно нажатие — и начнётся следующий сон. Кошмар останется в записи, его можно увидеть при повторном показе.</p>
+          <button type="button" class="button button-primary feature-action" id="skip-example">Пропустить кошмар <span aria-hidden="true">→</span></button>
         </div>
-        <ol class="instructions" role="list">
-          <li data-reveal>
-            <h3>Начните показ</h3>
-            <p>Дважды хлопните по подушке. В демо нажмите «Показать сон» и увидите оба хлопка. Сны сменяются по очереди.</p>
-            <a href="#how">Попробовать ↗</a>
-          </li>
-          <li data-reveal>
-            <h3>Пропустить кошмар</h3>
-            <p>Кнопка «Пропустить кошмар» сразу включает следующий сон. Кошмар остаётся в записи, его можно увидеть при повторном показе.</p>
-          </li>
-          <li data-reveal>
-            <h3>Как скрыть сон</h3>
-            <p>Отдельный сон нельзя стереть из записи. В первые сутки после записи найдите эпизод и отметьте его как «неловкий». В течение семи дней он не появится в показе.</p>
-            <a href="#record">Перейти к записи ночи ↗</a>
-          </li>
-        </ol>
+        <div class="skip-stage" data-reveal data-skipped="false">
+          <div class="skip-deck">
+            <figure class="skip-card skip-card-next" aria-hidden="true">
+              <img src="a/dreams/cloud-train.jpg" alt="Поезд среди облаков" width="1420" height="799" loading="lazy">
+            </figure>
+            <figure class="skip-card skip-card-nightmare">
+              <img src="a/dreams/nightmare-stairs.jpg" alt="Бесконечная лестница" width="1420" height="799" loading="lazy">
+              <canvas class="nightmare-grains" aria-hidden="true" hidden></canvas>
+            </figure>
+          </div>
+          <p class="visually-hidden" id="skip-example-status" role="status">03:14 · Бесконечная лестница</p>
+        </div>
       </div>
     </section>
 
-    <section class="privacy section" id="privacy" aria-labelledby="privacy-title">
-      <div class="shell editorial">
+    <section class="privacy section feature-scene" id="privacy" aria-labelledby="privacy-title">
+      <div class="shell editorial feature-layout">
         <div class="story-copy" data-reveal>
-          <p class="section-label">Приватность</p>
-          <h2 id="privacy-title">Кто может увидеть ваш сон?</h2>
-          <p>Любой, кто дважды хлопнет по подушке. Она не различает, кто запустил показ.</p>
+          <h2 id="privacy-title">Как скрыть сон</h2>
+          <p>В первые 24 часа после записи отметьте эпизод как неловкий. Он станет недоступен другим зрителям.</p>
+          <a href="#record" class="button button-outline feature-action">Скрыть сон в записи <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="privacy-example" data-reveal>
-          <p class="privacy-number">7<span> дней</span></p>
-          <p>Скрытый сон исчезает из показов на этот срок. Зритель увидит оставшиеся сны, и сеанс просто закончится. В записи владельца сон сохранится.</p>
-          <a href="#record" class="button button-outline">Скрыть сон в записи <span aria-hidden="true">↗</span></a>
+        <p class="privacy-number" data-reveal>7<span> дней</span></p>
+        <p class="privacy-detail" data-reveal>Столько времени сон будет скрыт.<br> В личной записи он сохранится.<br> Стереть отдельный эпизод нельзя.</p>
+      </div>
+    </section>
+
+    <section class="guest-feature section feature-scene" id="guest" aria-labelledby="guest-title">
+      <div class="shell editorial feature-layout feature-layout-reverse">
+        <div class="story-copy" data-reveal>
+          <h2 id="guest-title"><span>Кто может</span> <span>увидеть</span> <span>ваш сон?</span></h2>
+          <p>Любой, кто дважды хлопнет по подушке. Она покажет доступные эпизоды по очереди. Сеанс закончится как обычно.</p>
+          <button class="button button-primary feature-action" type="button" id="guest-replay">Посмотреть как зритель <span aria-hidden="true">↗</span></button>
+          <p class="guest-note" id="archive-note" role="status"></p>
+        </div>
+        <div class="guest-stage" data-reveal>
+          <div class="guest-deck" id="guest-deck" aria-hidden="true">
+            <figure class="guest-card" data-for-dream="street"><img src="a/dreams/childhood-street.jpg" alt="" width="1420" height="799" loading="lazy"></figure>
+            <figure class="guest-card" data-for-dream="stairs"><img src="a/dreams/nightmare-stairs.jpg" alt="" width="1420" height="799" loading="lazy"></figure>
+            <figure class="guest-card" data-for-dream="train"><img src="a/dreams/cloud-train.jpg" alt="" width="1420" height="799" loading="lazy"></figure>
+          </div>
+          <p class="visually-hidden" id="guest-deck-caption">Доступные зрителю сны</p>
         </div>
       </div>
     </section>
@@ -203,20 +237,51 @@
     <section class="weight section" id="weight" aria-labelledby="weight-title">
       <div class="shell editorial">
         <div class="story-copy" data-reveal>
-          <h2 id="weight-title">С каждой ночью она тяжелее.</h2>
-          <p>Новая подушка весит 900 г и тяжелеет с каждой записанной ночью. Три килограмма — это примерно как две полные полуторалитровые бутылки воды.</p>
+          <h2 id="weight-title"><span>С каждой</span> <span>ночью</span> <span>она тяжелее.</span></h2>
+          <p>Новая подушка весит 900 г и тяжелеет с каждой записью. Три килограмма — это примерно две полные полуторалитровые бутылки воды в руках.</p>
         </div>
         <div class="weight-compare" role="group" aria-label="Сравнение веса подушки с двумя бутылками" data-reveal>
           <div>
             <img src="a/pillow-retouched.png" alt="Подушка Сновизор" width="1254" height="1254" loading="lazy">
-            <p>Подушка после записи</p>
+            <p>Подушка после записи</p>
           </div>
           <span aria-hidden="true">≈</span>
           <div>
             <img src="a/water-bottles.png" alt="Две бутылки по полтора литра воды" loading="lazy">
-            <p>2 × 1,5 л воды</p>
+            <p>2 × 1,5 л воды</p>
           </div>
-          <strong>3 кг</strong>
+          <strong>3 кг</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="library-sequence" id="library" aria-labelledby="library-title">
+      <div class="shell library-stage">
+        <div class="library-copy">
+          <h2 id="library-title"><span>Ваша</span> <span>фильмотека</span> <span>снов.</span></h2>
+          <p>Каждая записанная ночь остаётся с вами. Что вам снилось неделю назад, когда утром вы уже всё забыли?</p>
+        </div>
+        <div class="library-stream library-stream-left">
+          <figure class="library-frame">
+            <img src="a/dreams/evening-bus-stop.jpg" alt="Остановка в сумерках" width="1420" height="799" loading="lazy">
+          </figure>
+          <figure class="library-frame">
+            <img src="a/dreams/moon-greenhouse.jpg" alt="Лунная оранжерея" width="1420" height="799" loading="lazy">
+          </figure>
+          <figure class="library-frame">
+            <img src="a/dreams/childhood-street.jpg" alt="Улица из детства" width="1420" height="799" loading="lazy">
+          </figure>
+        </div>
+        <div class="library-stream library-stream-right">
+          <figure class="library-frame">
+            <img src="a/dreams/snow-garden.jpg" alt="Сад под снегом" width="1420" height="799" loading="lazy">
+          </figure>
+          <figure class="library-frame">
+            <img src="a/dreams/cloud-train.jpg" alt="Поезд среди облаков" width="1420" height="799" loading="lazy">
+          </figure>
+          <figure class="library-frame">
+            <img src="a/dreams/pearl-train.jpg" alt="Над крышами" width="1420" height="799" loading="lazy">
+          </figure>
         </div>
       </div>
     </section>
@@ -225,9 +290,9 @@
       <div class="shell editorial order-layout">
         <div class="order-copy" data-reveal>
           <h2 id="order-title">Сновизор</h2>
-          <p>Подушка для записи и повторного просмотра снов.</p>
-          <p class="order-price">14 990 ₽</p>
-          <button type="button" class="button button-primary order-button" id="order-button">Заказать <span aria-hidden="true">↗</span></button>
+          <p>Подушка для записи и повторного просмотра снов.</p>
+          <p class="order-price">14 990 ₽</p>
+          <button type="button" class="button button-primary order-button" id="order-button">Заказать Сновизор <span aria-hidden="true">↗</span></button>
         </div>
         <figure class="product-frame" data-reveal>
           <img src="a/pillow-retouched.png" alt="Белая подушка Сновизор" width="1254" height="1254" loading="lazy">
@@ -242,8 +307,8 @@
     </form>
     <h2 id="order-dialog-title">Сновизор</h2>
     <img src="a/pillow-retouched.png" alt="Подушка" width="1254" height="1254" loading="lazy">
-    <p class="dialog-price">14 990 ₽</p>
-    <p>Демонстрационный заказ. Оплачивать ничего не нужно.</p>
+    <p class="dialog-price">14 990 ₽</p>
+    <p>Демонстрационный заказ. Оплачивать ничего не нужно.</p>
     <button type="button" class="button button-primary" id="confirm-order">Подтвердить заказ</button>
     <p id="order-status" role="status"></p>
   </dialog>
