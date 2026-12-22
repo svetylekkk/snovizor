@@ -128,11 +128,12 @@ let orbitLayout;
 
 function createOrbitTrack(radiusX, radiusY) {
   const points = [{ x: 0, y: radiusY, distance: 0 }];
-  const segments = 180;
+  const segments = 240;
+  const round = (value) => Math.sign(value) * Math.abs(value) ** .68;
   for (let index = 1; index <= segments; index++) {
     const angle = -index / segments * TAU;
-    const x = Math.sin(angle) * radiusX;
-    const y = Math.cos(angle) * radiusY;
+    const x = round(Math.sin(angle)) * radiusX;
+    const y = round(Math.cos(angle)) * radiusY;
     const previous = points[index - 1];
     const distance = previous.distance + Math.hypot(x - previous.x, y - previous.y);
     points.push({ x, y, distance });
@@ -151,38 +152,82 @@ function createOrbitTrack(radiusX, radiusY) {
   };
 }
 
-// Fit every card on the track, allowing for its perspective, tilt and shadow.
-// This is recomputed only when the available dimensions change.
-function fitOrbit(width, height, cardWidth, cardHeight) {
-  const gap = Math.max(8, Math.min(20, width * .014));
-  const count = orbitCards.length;
+function orbitPose(layout, index, progress) {
+  const { scale, radiusX, radiusY, track } = layout;
+  const travel = ease(Math.min(progress, 1 - progress) / .2);
+  const position = (orbitOrder[index] + .5) / orbitCards.length + progress;
+  const { x, y } = track(position);
+  const front = (y / radiusY + 1) / 2;
+  return {
+    x, y,
+    scale: scale * (.92 + front * .14),
+    layer: Math.round(front * 150),
+    turn: x / radiusX * -42 * travel,
+    tilt: y / radiusY * 12 * travel,
+    roll: x / radiusX * 8
+  };
+}
+
+// Project the four corners using the same rotations and perspective as CSS.
+// This lets larger photographs use the space between neighbouring cards safely.
+function orbitBounds(pose, cardWidth, cardHeight, perspective) {
+  const radians = Math.PI / 180;
+  const roll = pose.roll * radians;
+  const turn = pose.turn * radians;
+  const tilt = pose.tilt * radians;
+  const corners = [-.5, .5].flatMap((sideX) => [-.5, .5].map((sideY) => {
+    const x = cardWidth * sideX;
+    const y = cardHeight * sideY;
+    const tiltedY = y * Math.cos(tilt);
+    const tiltedZ = y * Math.sin(tilt);
+    const turnedX = x * Math.cos(turn) + tiltedZ * Math.sin(turn);
+    const turnedZ = -x * Math.sin(turn) + tiltedZ * Math.cos(turn);
+    const projection = pose.scale / (1 - turnedZ / perspective);
+    return {
+      x: pose.x + (turnedX * Math.cos(roll) - tiltedY * Math.sin(roll)) * projection,
+      y: pose.y + (turnedX * Math.sin(roll) + tiltedY * Math.cos(roll)) * projection
+    };
+  }));
+  return {
+    left: Math.min(...corners.map((point) => point.x)),
+    right: Math.max(...corners.map((point) => point.x)),
+    top: Math.min(...corners.map((point) => point.y)),
+    bottom: Math.max(...corners.map((point) => point.y))
+  };
+}
+
+// Fit the largest constant card size that leaves a gap for the entire rotation.
+function fitOrbit(width, height, cardWidth, cardHeight, perspective) {
+  const gap = Math.max(8, Math.min(14, width * .012));
   let lower = 0;
-  let upper = 1;
+  let upper = 1.4;
   let layout;
 
-  for (let attempt = 0; attempt < 10; attempt++) {
+  for (let attempt = 0; attempt < 11; attempt++) {
     const scale = (lower + upper) / 2;
-    const footprintWidth = cardWidth * scale * 1.28;
-    const footprintHeight = (cardHeight * 1.28 + cardWidth * .14) * scale;
-    const radiusX = width / 2 - gap - footprintWidth / 2;
-    const radiusY = height / 2 - gap - footprintHeight / 2;
+    const radiusX = width / 2 - gap - cardWidth * scale * .58;
+    const radiusY = height / 2 - gap - (cardHeight * .56 + cardWidth * .07) * scale;
     if (radiusX <= 0 || radiusY <= 0) {
       upper = scale;
       continue;
     }
     const track = createOrbitTrack(radiusX, radiusY);
+    const candidate = { width, height, cardWidth, cardHeight, perspective, scale, radiusX, radiusY, track };
     let fits = true;
-    const samples = 24;
-    for (let sample = 0; sample < samples && fits; sample++) {
-      const positions = Array.from({ length: count }, (_, index) => track((index + sample / samples) / count));
-      fits = positions.every((point, index) => positions.slice(0, index).every((other) =>
-        Math.abs(point.x - other.x) >= footprintWidth + gap + 3 ||
-        Math.abs(point.y - other.y) >= footprintHeight + gap + 3
-      ));
+    const samples = 112;
+    for (let sample = 0; sample <= samples && fits; sample++) {
+      const boxes = orbitCards.map((_, index) => orbitBounds(orbitPose(candidate, index, sample / samples), cardWidth, cardHeight, perspective));
+      fits = boxes.every((box, index) =>
+        box.left >= -width / 2 + 3 && box.right <= width / 2 - 3 &&
+        box.top >= -height / 2 + 3 && box.bottom <= height / 2 - 3 &&
+        boxes.slice(0, index).every((other) =>
+          Math.max(box.left - other.right, other.left - box.right, box.top - other.bottom, other.top - box.bottom) >= gap + 3
+        )
+      );
     }
     if (fits) {
       lower = scale;
-      layout = { width, height, cardWidth, cardHeight, scale, radiusX, radiusY, track };
+      layout = candidate;
     } else {
       upper = scale;
     }
@@ -195,31 +240,28 @@ function updateOrbit(progress) {
   const height = orbitField.clientHeight;
   const cardWidth = orbitCards[0].offsetWidth;
   const cardHeight = orbitCards[0].offsetHeight;
+  const perspective = Math.min(1250, Math.max(430, window.innerWidth * .85));
   if (!width || !height || !cardWidth || !cardHeight) return;
   if (!orbitLayout || orbitLayout.width !== width || orbitLayout.height !== height ||
-      orbitLayout.cardWidth !== cardWidth || orbitLayout.cardHeight !== cardHeight) {
-    orbitLayout = fitOrbit(width, height, cardWidth, cardHeight);
+      orbitLayout.cardWidth !== cardWidth || orbitLayout.cardHeight !== cardHeight ||
+      orbitLayout.perspective !== perspective) {
+    orbitLayout = fitOrbit(width, height, cardWidth, cardHeight, perspective);
   }
   if (!orbitLayout) return;
-  const { scale, radiusX, radiusY, track } = orbitLayout;
-  const travel = ease(Math.min(progress, 1 - progress) / .2);
 
   pillow.style.setProperty('--pillow-y', `${Math.sin(progress * TAU) * Math.min(24, height * .047)}px`);
   pillow.style.setProperty('--pillow-turn', `${-2 + Math.sin(progress * TAU) * 6}deg`);
   pillow.style.setProperty('--pillow-scale', String(1 + .045 * Math.sin(progress * TAU)));
 
   orbitCards.forEach((card, index) => {
-    const position = (orbitOrder[index] + .5) / orbitCards.length + progress;
-    const { x, y } = track(position);
-    const front = (y / radiusY + 1) / 2;
-    const depthScale = .92 + front * .14;
-    card.style.setProperty('--orbit-x', `${x}px`);
-    card.style.setProperty('--orbit-y', `${y}px`);
-    card.style.setProperty('--orbit-scale', String(scale * depthScale));
-    card.style.setProperty('--orbit-layer', String(Math.round(front * 150)));
-    card.style.setProperty('--orbit-turn', `${x / radiusX * -42 * travel}deg`);
-    card.style.setProperty('--orbit-tilt', `${y / radiusY * 12 * travel}deg`);
-    card.style.setProperty('--orbit-roll', `${x / radiusX * 8}deg`);
+    const pose = orbitPose(orbitLayout, index, progress);
+    card.style.setProperty('--orbit-x', `${pose.x}px`);
+    card.style.setProperty('--orbit-y', `${pose.y}px`);
+    card.style.setProperty('--orbit-scale', String(pose.scale));
+    card.style.setProperty('--orbit-layer', String(pose.layer));
+    card.style.setProperty('--orbit-turn', `${pose.turn}deg`);
+    card.style.setProperty('--orbit-tilt', `${pose.tilt}deg`);
+    card.style.setProperty('--orbit-roll', `${pose.roll}deg`);
   });
 }
 

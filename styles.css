@@ -838,6 +838,7 @@ section[id] { scroll-margin-top: calc(var(--header-height) + 18px); }
     row-gap: .045em;
   }
   .has-scroll-motion .orbit-stage {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: clamp(10px, 1.9svh, 22px);
     padding-block: 12px 8px;
@@ -845,6 +846,7 @@ section[id] { scroll-margin-top: calc(var(--header-height) + 18px); }
   .has-scroll-motion .orbit-copy h2 { font-size: clamp(40px, min(6.7vw, 10svh), 93px); }
   .has-scroll-motion .orbit-copy p { margin-top: 12px; }
   .has-scroll-motion .orbit-field {
+    width: min(calc(100vw - var(--edge)), 1380px);
     display: block;
     position: relative;
     height: 100%;
