@@ -559,7 +559,6 @@ section[id] { scroll-margin-top: calc(var(--header-height) + 18px); }
 .section-intro .section-label { grid-column: 1 / -1; }
 .section-intro > p:not(.section-label) { margin-top: 0; max-width: 100%; }
 .archive-layout {
-  margin-top: clamp(28px, 5vw, 60px);
   display: grid;
   grid-template-columns: var(--archive-columns);
   grid-template-areas: "list preview";
@@ -1244,8 +1243,8 @@ main button, main a { scroll-margin-block: calc(var(--header-height) + 16px) 20p
   .archive h2 {
     font-size: clamp(48px, min(6.7vw, 10svh), 96px);
   }
-  .archive-layout {
-    margin-top: clamp(24px, 4svh, 45px);
+  .archive .section-intro {
+    margin-bottom: clamp(24px, 4svh, 45px);
   }
   .archive-preview > img {
     max-height: 42svh;
@@ -1289,7 +1288,7 @@ main button, main a { scroll-margin-block: calc(var(--header-height) + 16px) 20p
   .after-session { animation: none; }
 }
 
-/* The archive follows the supplied desktop composition: heading, then a shared top line for the list and preview. */
+/* The archive preview and heading share a top edge on desktop. */
 .archive .section-intro {
   display: block;
 }
@@ -1555,7 +1554,7 @@ body::after { opacity: .045; }
   .hero-layout, .editorial, .feature-layout, .archive-layout { gap: var(--adaptive-gap); }
   .hero .viewer { width: 100%; }
   .section, .feature-scene { padding-block: var(--adaptive-section-space); }
-  .archive-layout { margin-top: 24px; }
+  .archive .section-intro { margin-bottom: 24px; }
   .archive-caption { margin-top: 16px; }
   .record-entry { min-height: 64px; grid-template-columns: 48px minmax(0, 1fr) 18px; padding: 14px 12px; }
   .statement-sequence { margin-block-end: clamp(56px, 12svh, 112px); }
