@@ -963,6 +963,7 @@ section[id] { scroll-margin-top: calc(var(--header-height) + 18px); }
 
 /* The next scene enters only after a full breathing space. */
 .statement-sequence { margin-block-end: 25svh; }
+.orbit-sequence { margin-block-end: clamp(48px, 9svh, 96px); }
 
 @media (min-width: 861px) {
   .weight .editorial, .order .editorial { align-items: stretch; }
